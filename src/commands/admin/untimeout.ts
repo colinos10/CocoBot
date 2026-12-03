@@ -22,6 +22,11 @@ export const command: Command = {
       return;
     }
 
+    if (!targetMember.moderatable) {
+      await interaction.reply({ content: '❌ Je ne peux pas modifier ce membre (rôle supérieur ou permissions manquantes).', ephemeral: true });
+      return;
+    }
+
     if (!targetMember.isCommunicationDisabled()) {
       await interaction.reply({ content: 'ℹ️ Ce membre n\'est pas sous le coup d\'un timeout.', ephemeral: true });
       return;

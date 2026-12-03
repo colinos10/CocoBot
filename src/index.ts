@@ -1,5 +1,5 @@
+import 'dotenv/config'; // ⬅️ doit rester en 1re ligne : charge le .env avant les autres modules
 import { Client, Collection, Events, GatewayIntentBits, Partials } from 'discord.js';
-import dotenv from 'dotenv';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -8,8 +8,7 @@ import { handleVoiceStateUpdate } from './events/voiceStateUpdate.js';
 import { registerLogsEvents } from './events/logsHandler.js';
 import { registerWelcomeEvent } from './events/welcomeHandler.js';
 import { registerInstantGamingSalesEvent, connectTwitch } from './events/instantGamingSales.js'; // ⬅️ Importe connectTwitch ici
-
-dotenv.config();
+import { registerIgCampaignEvents } from './events/igCampaigns.js';
 
 const client = new Client({
   intents: [
@@ -74,6 +73,22 @@ for (const filePath of commandFiles) {
 client.once(Events.ClientReady, async (readyClient) => {
   console.log(`🤖 Bot connecté en tant que ${readyClient.user.tag}`);
 
+  // 🔄 Enregistre automatiquement les commandes slash à chaque démarrage
+  // (plus besoin de lancer deploy-commands à la main)
+  try {
+    const body = [...commands.values()].map(c => c.data.toJSON());
+    const guildIds = process.env.GUILD_ID
+      ? [process.env.GUILD_ID]
+      : [...readyClient.guilds.cache.keys()];
+
+    for (const guildId of guildIds) {
+      await readyClient.application.commands.set(body, guildId);
+      console.log(`✅ ${body.length} commandes slash enregistrées sur le serveur ${guildId}`);
+    }
+  } catch (err) {
+    console.error('❌ Échec de l\'enregistrement des commandes slash :', err);
+  }
+
   // 🚀 Connexion au chat Twitch au démarrage de CocoBot
   try {
     await connectTwitch();
@@ -127,5 +142,6 @@ client.on(Events.VoiceStateUpdate, async (oldState, newState) => {
 registerLogsEvents(client);
 registerWelcomeEvent(client);
 registerInstantGamingSalesEvent(client);
+registerIgCampaignEvents(client);
 
 client.login(process.env.DISCORD_TOKEN);

@@ -138,7 +138,8 @@ export const command: Command = {
         return;
       }
 
-      const desc = warns.map((w, i) => `**#${i + 1}** (\`${w.id}\`) — *${w.reason}*\n└ Modérateur : **${w.moderator}** (<t:${Math.floor(w.date / 1000)}:d>)`).join('\n\n');
+      let desc = warns.map((w, i) => `**#${i + 1}** (\`${w.id}\`) — *${w.reason}*\n└ Modérateur : **${w.moderator}** (<t:${Math.floor(w.date / 1000)}:d>)`).join('\n\n');
+      if (desc.length > 4000) desc = desc.slice(0, 3990) + '\n…';
 
       const embed = new EmbedBuilder()
         .setColor(0x3498DB)

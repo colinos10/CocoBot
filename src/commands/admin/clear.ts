@@ -39,11 +39,9 @@ export const command: Command = {
     try {
       const messages = await channel.messages.fetch({ limit: targetUser ? 100 : amount });
       
-      let toDelete = messages;
-      if (targetUser) {
-        toDelete = messages.filter(m => m.author.id === targetUser.id);
-        toDelete = new Map([...toDelete.entries()].slice(0, amount)) as any;
-      }
+      const toDelete = targetUser
+        ? messages.filter(m => m.author.id === targetUser.id).first(amount)
+        : messages;
 
       const deleted = await channel.bulkDelete(toDelete, true);
 

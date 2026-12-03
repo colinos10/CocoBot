@@ -1,10 +1,11 @@
-import { SlashCommandBuilder, CommandInteraction } from 'discord.js';
+import { SlashCommandBuilder, CommandInteraction, PermissionFlagsBits } from 'discord.js';
 import fetch from 'node-fetch';
 
 export const command = {
   data: new SlashCommandBuilder()
     .setName('testig')
-    .setDescription('Simule une fausse vente Instant Gaming pour tester Twitch et Streamer.bot'),
+    .setDescription('Simule une fausse vente Instant Gaming pour tester Twitch et Streamer.bot')
+    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
 
   async execute(interaction: CommandInteraction) {
     await interaction.reply({ content: '🧪 Simulation d\'une vente Instant Gaming en cours...', ephemeral: true });

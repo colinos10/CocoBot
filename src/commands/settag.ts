@@ -55,7 +55,7 @@ export const command: Command = {
     saveUserTag(interaction.user.id, cleanTag);
 
     await interaction.reply({
-      content: `✅ Ton compte a bien été associé au tag **#${cleanTag}** ! Tu peux désormais utiliser \`/brawlrank\` sans préciser de tag.`,
+      content: `✅ Ton compte a bien été associé au tag **#${cleanTag}** ! Tu peux désormais utiliser \`/brawlstat\` sans préciser de tag.`,
       ephemeral: true
     });
   }

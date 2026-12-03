@@ -219,9 +219,10 @@ export async function execute(interaction: ChatInputCommandInteraction) {
       votes.set(i.user.id, selectedRank);
 
       embed.setFooter({ text: `Nombre de votes : ${votes.size}` });
-      await interaction.editReply({ embeds: [embed] });
+      // i.update() modifie le message via l'interaction du vote (toujours valide)
+      await i.update({ embeds: [embed] });
 
-      await i.reply({
+      await i.followUp({
         content: `✅ Ton pronostic (**${selectedRank}**) a bien été enregistré !`,
         ephemeral: true
       });
@@ -292,7 +293,8 @@ export async function execute(interaction: ChatInputCommandInteraction) {
 
   collector.on('end', async (_, reason) => {
     if (reason !== 'revealed') {
-      await interaction.editReply({
+      // response.edit() passe par le bot, pas par le token expiré de l'interaction
+      await response.edit({
         components: []
       }).catch(() => null);
     }

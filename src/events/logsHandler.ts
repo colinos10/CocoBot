@@ -13,6 +13,12 @@ import {
 } from 'discord.js';
 import { getLogsData, formatMessage, DEFAULT_TEMPLATES, LogEventType } from '../utils/logsData.js';
 
+// Coupe un texte trop long (un embed accepte 4096 caractères max en description)
+function cut(text: string | null | undefined, max = 1000): string {
+  if (!text) return '';
+  return text.length > max ? text.slice(0, max) + '…' : text;
+}
+
 function getLogChannel(
   guildId: string, 
   eventType: LogEventType, 
@@ -62,7 +68,7 @@ export function registerLogsEvents(client: Client) {
     const embed = new EmbedBuilder()
       .setColor(0x2ECC71)
       .setTitle('📥 Arrivée d\'un membre')
-      .setDescription(text)
+      .setDescription(cut(text, 4000))
       .setThumbnail(member.user.displayAvatarURL())
       .setTimestamp();
 
@@ -119,7 +125,7 @@ export function registerLogsEvents(client: Client) {
       const embed = new EmbedBuilder()
         .setColor(0xE67E22)
         .setTitle('🚪 Membre expulsé')
-        .setDescription(text)
+        .setDescription(cut(text, 4000))
         .setThumbnail(member.user?.displayAvatarURL() || null)
         .setTimestamp();
 
@@ -137,7 +143,7 @@ export function registerLogsEvents(client: Client) {
       const embed = new EmbedBuilder()
         .setColor(0x95A5A6)
         .setTitle('📤 Départ d\'un membre')
-        .setDescription(text)
+        .setDescription(cut(text, 4000))
         .setThumbnail(member.user?.displayAvatarURL() || null)
         .setTimestamp();
 
@@ -162,7 +168,7 @@ export function registerLogsEvents(client: Client) {
       });
       const banLog = fetchedLogs.entries.first();
 
-      if (banLog && banLog.targetId === ban.user.id) {
+      if (banLog && banLog.targetId === ban.user.id && Date.now() - banLog.createdTimestamp < 10000) {
         moderator = banLog.executor?.tag || banLog.executor?.username || 'Inconnu';
         if (banLog.reason) reason = banLog.reason;
       }
@@ -184,7 +190,7 @@ export function registerLogsEvents(client: Client) {
     const embed = new EmbedBuilder()
       .setColor(0xC0392B)
       .setTitle('🔨 Membre banni')
-      .setDescription(text)
+      .setDescription(cut(text, 4000))
       .setThumbnail(ban.user.displayAvatarURL())
       .setTimestamp();
 
@@ -206,13 +212,13 @@ export function registerLogsEvents(client: Client) {
       user_id: author.id,
       channel: `<#${message.channelId}>`,
       server: message.guild.name,
-      content: message.content || '*[Pièce jointe / Embed / Inconnu]*'
+      content: cut(message.content, 3000) || '*[Pièce jointe / Embed / Inconnu]*'
     });
 
     const embed = new EmbedBuilder()
       .setColor(0xE74C3C)
       .setTitle('🗑️ Message supprimé')
-      .setDescription(text)
+      .setDescription(cut(text, 4000))
       .setThumbnail(author.displayAvatarURL())
       .setTimestamp();
 
@@ -235,14 +241,14 @@ export function registerLogsEvents(client: Client) {
       user_id: author.id,
       channel: `<#${oldMessage.channelId}>`,
       server: oldMessage.guild.name,
-      old_content: oldMessage.content || '*[Vide]*',
-      new_content: newMessage.content || '*[Vide]*'
+      old_content: cut(oldMessage.content, 1800) || '*[Vide]*',
+      new_content: cut(newMessage.content, 1800) || '*[Vide]*'
     });
 
     const embed = new EmbedBuilder()
       .setColor(0xF1C40F)
       .setTitle('✏️ Message modifié')
-      .setDescription(text)
+      .setDescription(cut(text, 4000))
       .setThumbnail(author.displayAvatarURL())
       .setTimestamp();
 
@@ -306,7 +312,7 @@ export function registerLogsEvents(client: Client) {
     const embed = new EmbedBuilder()
       .setColor(color)
       .setTitle(title)
-      .setDescription(text)
+      .setDescription(cut(text, 4000))
       .setThumbnail(member.user.displayAvatarURL())
       .setTimestamp();
 
