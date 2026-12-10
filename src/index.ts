@@ -9,6 +9,8 @@ import { registerLogsEvents } from './events/logsHandler.js';
 import { registerWelcomeEvent } from './events/welcomeHandler.js';
 import { registerInstantGamingSalesEvent, connectTwitch } from './events/instantGamingSales.js'; // ⬅️ Importe connectTwitch ici
 import { registerIgCampaignEvents } from './events/igCampaigns.js';
+import { registerChasseRelay } from './events/chasseRelay.js';
+import { startHttpServer } from './utils/httpServer.js';
 
 const client = new Client({
   intents: [
@@ -143,5 +145,7 @@ registerLogsEvents(client);
 registerWelcomeEvent(client);
 registerInstantGamingSalesEvent(client);
 registerIgCampaignEvents(client);
+registerChasseRelay(client);
+startHttpServer(); // ⬅️ après l'enregistrement de toutes les routes
 
 client.login(process.env.DISCORD_TOKEN);

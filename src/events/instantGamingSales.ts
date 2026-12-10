@@ -1,7 +1,7 @@
 import { Events, Message } from 'discord.js';
 import tmi from 'tmi.js';
 import express from 'express';
-import { createServer } from 'http';
+import { app } from '../utils/httpServer.js';
 import fetch from 'node-fetch';
 
 // Variables lues au moment de l'utilisation (et non à l'import du fichier)
@@ -93,10 +93,7 @@ export function registerInstantGamingSalesEvent(client: any) {
     await processInstantGamingSale(title, content, image);
   });
 
-  // 🌐 Lancement du serveur Express intégré pour écouter cocobot.ecloudserv.fr/webhook
-  const app = express();
-  app.use(express.json());
-
+  // 🌐 Route du serveur Express partagé : cocobot.ecloudserv.fr/webhook
   app.post('/webhook', async (req: express.Request, res: express.Response) => {
     const { RELAY_SECRET } = env();
     const auth = req.headers.authorization;
@@ -115,10 +112,5 @@ export function registerInstantGamingSalesEvent(client: any) {
     );
 
     res.json({ success: true });
-  });
-
-  const PORT = process.env.PORT || 3000;
-  app.listen(PORT, () => {
-    console.log(`✅ Serveur Webhook Express lancé sur le port ${PORT}`);
   });
 }

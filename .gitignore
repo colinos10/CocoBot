@@ -2,3 +2,5 @@ node_modules/
 dist/
 .env
 *.log
+# Archives de la chasse du tchat (écrites par le bot, ne pas écraser au déploiement)
+data/chasse.json
