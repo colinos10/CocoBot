@@ -12,8 +12,10 @@ let started = false;
 export function startHttpServer() {
   if (started) return;
   started = true;
-  const PORT = process.env.PORT || 3000;
-  app.listen(PORT, () => {
+  // Pterodactyl / ecloudserv donne le port attribué au conteneur dans SERVER_PORT :
+  // c'est vers lui que le domaine (cocobot.ecloudserv.fr) envoie les requêtes.
+  const PORT = Number(process.env.SERVER_PORT || process.env.PORT || 3000);
+  app.listen(PORT, '0.0.0.0', () => {
     console.log(`✅ Serveur Webhook Express lancé sur le port ${PORT}`);
   });
 }
